@@ -12,7 +12,7 @@ def main():
     
     print("Connected by", address)
 
-    connection.sendall(b"+Pong\r\n")
+    connection.sendall(b"+PONG\r\n")
     connection.close()
     
 if __name__ == "__main__":
