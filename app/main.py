@@ -14,14 +14,14 @@ class DataBase:
 
     def get(self, key):
         if key not in self.dataBase:
-            return "-1"
+            return None
         else:
             value, expiry = self.dataBase[key]
             if expiry == None:
                 return value
             elif expiry <= time.time():
                 self.delete(key)
-                return "-1"
+                return None
             else:
                 return value
             
@@ -96,6 +96,9 @@ def encodeBulkString(string: str) -> bytes:
 def encodeSimpleString(string: str) -> bytes:
     return f"+{string}\r\n".encode("ascii")
 
+def encodeNullBulkString() -> bytes:
+    return b"$-1\r\n"
+
 
 def handleClient(connection, address):
 
@@ -137,6 +140,8 @@ def handleClient(connection, address):
                 if args[2] == "EX":
                     key, value, expiry = args[0], args[1], float(args[3]) + time.time()
                     db.update(key, value, expiry)
+                    connection.send(encodeSimpleString("OK"))
+                                    
                 elif args[2] == "PX":
                     key, value, expiry = (
                         args[0],
@@ -144,6 +149,7 @@ def handleClient(connection, address):
                         float(args[3]) * 0.001 + time.time(),
                     )
                     db.update(key, value, expiry)
+                    connection.send(encodeSimpleString("OK"))
                 else:
                     raise RuntimeError(f"Unnknown Option {args[2]}")
             else:
@@ -153,7 +159,12 @@ def handleClient(connection, address):
             if len(args) != 1:
                 raise RuntimeError(f"Expect 1 arguments received {len(args)}")
             value = db.get(args[0])
-            connection.send(encodeBulkString(value))
+            
+            # Return nil if key not found or has been out dated
+            if value==None:
+                connection.send(encodeNullBulkString())
+            else:
+                connection.send(encodeBulkString(value))
 
     connection.close()
     print(f"Con nection with {address} ended")
