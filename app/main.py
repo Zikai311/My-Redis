@@ -10,10 +10,11 @@ def main():
     #server_socket.listen(10)
     # accept connections from outside
     connection, address = server_socket.accept() # wait for client
-    print(f"Connected to {address}")    
+    print(f"Connected to {address}")
     
     while True:
         message = connection.recv(1024).decode("ascii")
+        print(f"Received: {repr(message)}")  # See what you actually got
         
         if not message:
             break
