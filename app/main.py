@@ -65,24 +65,21 @@ def handleClient(connection, address):
         if not message:  # Finish when receive empty message
             break
         
+        # now do something with the clientsocket
+        
         # Extract the command and arguments
         parsedArray=RESPParser(message).parse()
         command = parsedArray[0]
         args=parsedArray[1:]
         
         # Dispatch the command
-        if command=="Ping":
+        if command=="PING":
             connection.send(b"+PONG\r\n")
         
         elif command=="ECHO":
-            if len(args)>=1 :
-                raise RuntimeError("Too many arguments")
+            if len(args)!=1 :
+                raise RuntimeError("TT: Too many arguments")
             connection.send(encodeBulkString(args[0]))
-        
-        # now do something with the clientsocket
-        # connection.send(b"+PONG\r\n")
-
-        # Receive command like *2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n.
 
     connection.close()
     print(f"Con nection with {address} ended")
